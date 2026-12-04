@@ -440,6 +440,13 @@ export function auditSentence(
         action: `a supprimé le projet${before ? ` « ${before} »` : ""}`,
       };
 
+    // Written on the survivor, which is the journal it is read in: the line
+    // names the mission that was folded into it, which no longer opens.
+    case "project.merge":
+      return {
+        action: `a fusionné le projet${before ? ` « ${before} »` : ""} dans celui-ci`,
+      };
+
     case "project.status_change":
       return { action: "a changé la phase", ...movement("status", before, after) };
 

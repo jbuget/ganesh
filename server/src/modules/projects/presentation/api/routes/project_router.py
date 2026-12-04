@@ -39,7 +39,11 @@ from src.modules.audit_logs.presentation.api.schemas.audit_log_schemas import (
 from src.modules.audit_logs.presentation.dependencies import (
     get_project_audit_log_use_case,
 )
-from src.modules.auth.presentation.dependencies import get_contributor, get_current_user
+from src.modules.auth.presentation.dependencies import (
+    get_contributor,
+    get_current_manager,
+    get_current_user,
+)
 from src.modules.projects.application.dtos.activity_dto import (
     ArchiveActivityCommand,
     CreateActivityCommand,
@@ -61,6 +65,7 @@ from src.modules.projects.application.dtos.project_dto import (
     DetachProjectCommand,
     FollowProjectCommand,
     ImportProjectsCommand,
+    MergeProjectCommand,
     MoveProjectCommand,
     ProjectImportLine,
     UnarchiveProjectCommand,
@@ -120,6 +125,7 @@ from src.modules.projects.application.use_cases.manage_activities import (
     UnarchiveActivityUseCase,
     UpdateActivityUseCase,
 )
+from src.modules.projects.application.use_cases.merge_project import MergeProjectUseCase
 from src.modules.projects.application.use_cases.move_project import MoveProjectUseCase
 from src.modules.projects.application.use_cases.project_attachments import (
     DownloadProjectAttachmentUseCase,
@@ -191,6 +197,7 @@ from src.modules.projects.presentation.api.schemas.project_schemas import (
     CreateProjectRequest,
     ImportProjectsRequest,
     ImportReportResponse,
+    MergeProjectRequest,
     MoveProjectRequest,
     PostCommentRequest,
     PostUpdateRequest,
@@ -231,6 +238,7 @@ from src.modules.projects.presentation.dependencies import (
     get_list_attachments_use_case,
     get_list_projects_use_case,
     get_list_updates_use_case,
+    get_merge_project_use_case,
     get_move_project_use_case,
     get_post_comment_use_case,
     get_post_update_use_case,
@@ -393,6 +401,33 @@ async def attach_project(
     )
     await session.commit()
     return to_project_response(mission)
+
+
+@router.post(
+    "/{project_id}/merge",
+    response_model=ProjectResponse,
+    operation_id="mergeProject",
+)
+async def merge_project(
+    project_id: int,
+    payload: MergeProjectRequest,
+    current_user: User = Depends(get_current_manager),
+    use_case: MergeProjectUseCase = Depends(get_merge_project_use_case),
+    session: AsyncSession = Depends(get_db),
+) -> ProjectResponse:
+    """Merges the mission into another, which carries on with both histories.
+
+    A manager's gesture: it cannot be taken back, and it moves days inside
+    months somebody validated.
+    """
+    assert current_user.id is not None
+    survivor = await use_case.execute(
+        MergeProjectCommand(
+            actor_id=current_user.id, project_id=project_id, into_id=payload.into_id
+        )
+    )
+    await session.commit()
+    return to_project_response(survivor)
 
 
 @router.delete(

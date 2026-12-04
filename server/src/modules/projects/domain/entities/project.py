@@ -107,6 +107,10 @@ class Project:
     #: one click, and read as a filter — never inherited between a project and
     #: its packages, each saying it for itself.
     is_followed: bool = False
+    #: The mission this one was merged into. Set once, never cleared: the
+    #: absorbed mission stays archived so that every address that named it —
+    #: a notification, a bookmark, a letter — still leads somewhere.
+    merged_into_id: int | None = None
 
     # --- Service sheet ------------------------------------------------------
     # What the public catalogue reads. None of it bears on filling in a month:
@@ -250,6 +254,18 @@ class Project:
         """Put the mission back into the reference list, forgetting its exit."""
         self.is_active = True
         self.archived_at = None
+
+    def absorb_into(self, survivor_id: int) -> None:
+        """Hand everything over to another mission and leave the list.
+
+        What the mission carried has moved by then — the days, the thread,
+        the files. What is left is a name and a pointer to where it went,
+        which is what lets an old link reach the survivor rather than a
+        mission emptied of everything.
+        """
+        self.merged_into_id = survivor_id
+        self.is_followed = False
+        self.archive()
 
     def attach_to(self, parent_id: int) -> None:
         """Make the mission a work package of another project.
