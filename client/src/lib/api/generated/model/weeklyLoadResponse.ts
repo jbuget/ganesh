@@ -4,6 +4,7 @@
  * Ganesh API
  * OpenAPI spec version: 0.1.0
  */
+import type { WeekShareResponse } from "./weekShareResponse";
 
 /**
  * One week of one person's diary.
@@ -16,4 +17,6 @@ export interface WeeklyLoadResponse {
   reserved: number;
   free: number;
   is_overloaded: boolean;
+  declared_on: WeekShareResponse[];
+  projected_on: WeekShareResponse[];
 }

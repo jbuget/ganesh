@@ -263,6 +263,7 @@ export * from "./validationErrorCtx";
 export * from "./verdict";
 export * from "./weeklyLoadResponse";
 export * from "./weekPresenceResponse";
+export * from "./weekShareResponse";
 export * from "./whyUnanswered";
 export * from "./workloadPlanResponse";
 export * from "./workNature";

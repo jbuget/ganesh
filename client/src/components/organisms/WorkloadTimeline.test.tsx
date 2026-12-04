@@ -11,8 +11,8 @@ import type {
 const WEEKS = ["2026-09-14", "2026-09-21", "2026-10-05"];
 
 const TEAM: PlanMemberResponse[] = [
-  { id: 1, display_name: "Alice Martin", initials: "AM" },
-  { id: 2, display_name: "Bob Durand", initials: "BD" },
+  { id: 1, display_name: "Alice Martin", initials: "AM", team: "engineering" },
+  { id: 2, display_name: "Bob Durand", initials: "BD", team: "engineering" },
 ];
 
 function aMission(

@@ -4,6 +4,7 @@
  * Ganesh API
  * OpenAPI spec version: 0.1.0
  */
+import type { Team } from "./team";
 
 /**
  * Someone the work may be placed on.
@@ -12,4 +13,5 @@ export interface PlanMemberResponse {
   id: number;
   display_name: string;
   initials: string;
+  team: Team | null;
 }

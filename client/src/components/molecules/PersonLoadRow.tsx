@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  type AssignedProject,
+  AssignedProjects,
+} from "@/components/atoms/AssignedProjects";
 import { PersonLoadCell } from "@/components/atoms/PersonLoadCell";
 import { UserAvatar } from "@/components/atoms/UserAvatar";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -9,6 +13,8 @@ import { STRONG_SEPARATOR } from "@/lib/table-frame";
 
 interface PersonLoadRowProps {
   person: PersonLoadResponse;
+  /** The projects of the backlog this person is staffed on, in its order. */
+  assigned: AssignedProject[];
 }
 
 /**
@@ -17,8 +23,11 @@ interface PersonLoadRowProps {
  * The two figures on the left answer the question steering actually asks: how
  * much room is left, and from when. « Alice est prise » steers nothing;
  * « Alice se libère la semaine du 12 octobre » does.
+ *
+ * Under the name, the projects the plan may place their days on: a diary full
+ * of projections says nothing until one knows what they are projections of.
  */
-export function PersonLoadRow({ person }: PersonLoadRowProps) {
+export function PersonLoadRow({ person, assigned }: PersonLoadRowProps) {
   return (
     <TableRow className="group bg-slate-50 hover:bg-slate-100">
       {/* The pinned column names the row, and stays white where the row takes
@@ -28,9 +37,12 @@ export function PersonLoadRow({ person }: PersonLoadRowProps) {
       >
         <div className="flex items-center gap-2">
           <UserAvatar initials={person.user.initials} name={person.user.display_name} />
-          <span className="truncate text-sm text-slate-800">
-            {person.user.display_name}
-          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm text-slate-800">
+              {person.user.display_name}
+            </p>
+            <AssignedProjects projects={assigned} />
+          </div>
         </div>
       </TableCell>
 
@@ -54,6 +66,8 @@ export function PersonLoadRow({ person }: PersonLoadRowProps) {
             projected={week.projected}
             reserved={week.reserved}
             isOverloaded={week.is_overloaded}
+            declaredOn={week.declared_on}
+            projectedOn={week.projected_on}
           />
         </TableCell>
       ))}

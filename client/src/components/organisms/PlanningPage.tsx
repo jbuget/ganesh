@@ -6,6 +6,7 @@ import { HorizonSelect } from "@/components/atoms/HorizonSelect";
 import { LeaveWithoutSavingDialog } from "@/components/atoms/LeaveWithoutSavingDialog";
 import { PageHeader } from "@/components/atoms/PageHeader";
 import { PlanSummaryBar } from "@/components/atoms/PlanSummaryBar";
+import { PeopleFilters } from "@/components/molecules/PeopleFilters";
 import { SimulationBar } from "@/components/molecules/SimulationBar";
 import { CapacityTimeline } from "@/components/organisms/CapacityTimeline";
 import { PageLayout } from "@/components/organisms/PageLayout";
@@ -14,6 +15,7 @@ import { WorkloadTimeline } from "@/components/organisms/WorkloadTimeline";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatShortDate } from "@/lib/dates";
 import { useOpenedMission } from "@/lib/opened-mission";
+import { filterPeople, usePeopleFilters } from "@/lib/people-filters";
 import { scenarioNotice } from "@/lib/planning";
 import { useUnsavedChangesGuard } from "@/lib/use-unsaved-changes-guard";
 import { useWorkloadPlanScreen } from "@/lib/use-workload-plan";
@@ -22,7 +24,8 @@ import { useWorkloadPlanScreen } from "@/lib/use-workload-plan";
  * The workload plan: what lands when, and who carries it.
  *
  * Two readings of one projection. « Projets » says what lands late; « Personnes »
- * says why. Moving a mission re-asks the whole thing, which is the point of the
+ * says why. The screen opens on « Personnes », narrowed to the engineering
+ * team: who carries the plan is the first question asked of it. Moving a mission re-asks the whole thing, which is the point of the
  * screen — one arbitrates by trying, and nothing is written until someone
  * decides to change the board itself.
  *
@@ -56,12 +59,15 @@ export function PlanningPage() {
     remove,
     refresh,
   } = useWorkloadPlanScreen();
-  const [tab, setTab] = useState("missions");
+  const [tab, setTab] = useState("people");
+  const peopleFilters = usePeopleFilters();
 
   const guard = useUnsavedChangesGuard(hasWorkToLose);
   const panel = useOpenedMission();
 
   const weeks = plan?.weeks ?? [];
+  const everybody = plan?.people ?? [];
+  const people = filterPeople(everybody, peopleFilters.filters);
 
   return (
     <PageLayout
@@ -122,11 +128,11 @@ export function PlanningPage() {
           className="flex min-h-0 flex-1 flex-col"
         >
           <TabsList className="shrink-0">
-            <TabsTrigger value="missions" className="cursor-pointer">
-              Projets
-            </TabsTrigger>
             <TabsTrigger value="people" className="cursor-pointer">
               Personnes
+            </TabsTrigger>
+            <TabsTrigger value="missions" className="cursor-pointer">
+              Projets
             </TabsTrigger>
           </TabsList>
 
@@ -158,8 +164,27 @@ export function PlanningPage() {
                 />
               </TabsContent>
 
-              <TabsContent value="people" className="min-h-0 flex-1">
-                <CapacityTimeline people={plan.people} weeks={weeks} />
+              <TabsContent value="people" className="flex min-h-0 flex-1 flex-col">
+                <PeopleFilters
+                  people={everybody}
+                  filters={peopleFilters.filters}
+                  hasFilter={peopleFilters.hasFilter}
+                  onChange={peopleFilters.change}
+                  onClear={peopleFilters.clear}
+                  visible={people.length}
+                />
+                <div className="min-h-0 flex-1">
+                  <CapacityTimeline
+                    people={people}
+                    weeks={weeks}
+                    missions={missions}
+                    emptyLabel={
+                      everybody.length > 0
+                        ? "Aucun collaborateur ne correspond aux filtres."
+                        : undefined
+                    }
+                  />
+                </div>
               </TabsContent>
             </>
           )}
