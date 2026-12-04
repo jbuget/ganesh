@@ -96,6 +96,7 @@ SURFACE_OF: dict[AuditAction, Surface] = {
     AuditAction.PROJECT_CREATE: Surface.PROJECT_REGISTRY,
     AuditAction.PROJECT_UPDATE: Surface.PROJECT_REGISTRY,
     AuditAction.PROJECT_DELETE: Surface.PROJECT_REGISTRY,
+    AuditAction.PROJECT_MERGE: Surface.PROJECT_REGISTRY,
     # Saying which missions the team keeps an eye on: a mark on the list one
     # keeps, read back as a filter on it.
     AuditAction.PROJECT_FOLLOW: Surface.PROJECT_REGISTRY,

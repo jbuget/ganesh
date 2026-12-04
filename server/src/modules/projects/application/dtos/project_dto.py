@@ -39,6 +39,15 @@ class AttachProjectCommand:
 
 
 @dataclass(frozen=True)
+class MergeProjectCommand:
+    """Folding one mission into another, which carries on alone."""
+
+    actor_id: int
+    project_id: int
+    into_id: int
+
+
+@dataclass(frozen=True)
 class DetachProjectCommand:
     """Making a work package a project of its own again."""
 

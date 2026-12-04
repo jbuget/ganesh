@@ -39,6 +39,12 @@ class AttachProjectRequest(BaseModel):
     parent_id: int
 
 
+class MergeProjectRequest(BaseModel):
+    """Naming the mission the one in the path is merged into."""
+
+    into_id: int
+
+
 class ArchiveProjectRequest(BaseModel):
     """Taking a mission out of the reference list.
 
@@ -69,6 +75,8 @@ class ProjectResponse(BaseModel):
     archived_at: datetime | None
     #: Whether the team keeps an eye on it right now.
     is_followed: bool
+    #: The mission this one was merged into: where an old link now leads.
+    merged_into_id: int | None
     estimated_days: float | None
     category: ProjectCategory | None
     priority: ProjectPriority | None

@@ -22,6 +22,7 @@ def to_entity(model: ProjectModel) -> Project:
         is_active=model.is_active,
         archived_at=model.archived_at,
         is_followed=model.is_followed,
+        merged_into_id=model.merged_into_id,
         estimated_days=model.estimated_days,
         category=model.category,
         priority=model.priority,
@@ -92,6 +93,7 @@ class SqlProjectRepository(ProjectRepository):
             is_active=project.is_active,
             archived_at=project.archived_at,
             is_followed=project.is_followed,
+            merged_into_id=project.merged_into_id,
             estimated_days=project.estimated_days,
             category=project.category,
             priority=project.priority,
@@ -137,6 +139,7 @@ class SqlProjectRepository(ProjectRepository):
         model.is_active = project.is_active
         model.archived_at = project.archived_at
         model.is_followed = project.is_followed
+        model.merged_into_id = project.merged_into_id
         model.estimated_days = project.estimated_days
         model.category = project.category
         model.priority = project.priority
