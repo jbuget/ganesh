@@ -6,6 +6,7 @@ from datetime import date
 from src.modules.planning.domain.entities.workload_plan import (
     PersonPlan,
     ProjectedMission,
+    WeekShare,
 )
 from src.modules.planning.domain.services.plan_summary import PlanSummary, is_late
 from src.modules.projects.domain.entities.project import Project
@@ -46,6 +47,9 @@ class PersonLoadRow:
 
     user: User
     load: PersonPlan
+    #: What is already declared, per week and per mission: the other half of
+    #: what fills the week, beside what the projection placed.
+    declared: dict[date, tuple[WeekShare, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -61,3 +65,6 @@ class WorkloadReading:
     people: list[PersonLoadRow]
     #: The whole projection in the few figures a decision turns on.
     summary: PlanSummary
+    #: The name of every mission a person's week may mention, archived and
+    #: off-project ones included: a week spent on leave is named as such.
+    project_names: dict[int, str] = field(default_factory=dict)

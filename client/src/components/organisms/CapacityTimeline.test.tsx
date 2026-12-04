@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { CapacityTimeline } from "./CapacityTimeline";
 import type { PersonLoadResponse } from "@/lib/api/generated/model";
@@ -8,7 +9,7 @@ const WEEKS = ["2026-09-14", "2026-09-21"];
 
 function aPerson(overrides: Partial<PersonLoadResponse> = {}): PersonLoadResponse {
   return {
-    user: { id: 1, display_name: "Alice Martin", initials: "AM" },
+    user: { id: 1, display_name: "Alice Martin", initials: "AM", team: "engineering" },
     weeks: [
       {
         week: "2026-09-14",
@@ -18,6 +19,8 @@ function aPerson(overrides: Partial<PersonLoadResponse> = {}): PersonLoadRespons
         reserved: 0.5,
         free: 0,
         is_overloaded: true,
+        declared_on: [],
+        projected_on: [],
       },
       {
         week: "2026-09-21",
@@ -27,6 +30,8 @@ function aPerson(overrides: Partial<PersonLoadResponse> = {}): PersonLoadRespons
         reserved: 0.5,
         free: 3.5,
         is_overloaded: false,
+        declared_on: [],
+        projected_on: [],
       },
     ],
     free_days: 3.5,
@@ -59,12 +64,13 @@ describe("CapacityTimeline", () => {
     expect(screen.getByText("Aucune")).toBeInTheDocument();
   });
 
-  it("keeps what is declared apart from what is projected", () => {
+  it("keeps what is declared apart from what is projected", async () => {
     render(<CapacityTimeline people={[aPerson()]} weeks={WEEKS} />);
 
-    expect(
-      screen.getByTitle("5 j déclarés, 1 j projetés, 0,5 j réservés sur 5 j"),
-    ).toBeInTheDocument();
+    await userEvent.hover(screen.getByText("6"));
+
+    expect(await screen.findByText("Déclaré · 5 j")).toBeInTheDocument();
+    expect(screen.getByText("Projeté · 1 j")).toBeInTheDocument();
   });
 
   it("offers the weeks to a keyboard, which has nothing else to reach them by", () => {
@@ -81,5 +87,29 @@ describe("CapacityTimeline", () => {
     render(<CapacityTimeline people={[]} weeks={WEEKS} />);
 
     expect(screen.getByText(/Aucun intervenant actif/)).toBeInTheDocument();
+  });
+
+  it("says, under each name, the projects the person is staffed on", () => {
+    const alice = aPerson().user;
+    const bob = { ...alice, id: 2, display_name: "Bob Durand", initials: "BD" };
+    const portal = { project_id: 10, label: "Portail", assignees: [alice] };
+    const billing = { project_id: 20, label: "Facturation", assignees: [bob] };
+
+    render(
+      <CapacityTimeline
+        people={[aPerson()]}
+        weeks={WEEKS}
+        missions={[portal, billing]}
+      />,
+    );
+
+    expect(screen.getByText("Portail")).toBeInTheDocument();
+    expect(screen.queryByText("Facturation")).not.toBeInTheDocument();
+  });
+
+  it("says so when somebody is staffed on nothing", () => {
+    render(<CapacityTimeline people={[aPerson()]} weeks={WEEKS} missions={[]} />);
+
+    expect(screen.getByText("Aucun projet assigné")).toBeInTheDocument();
   });
 });

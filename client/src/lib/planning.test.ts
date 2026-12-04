@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  missionsOf,
   blocker,
   opensMonth,
   sameScenario,
@@ -152,5 +153,22 @@ describe("scenarioNotice", () => {
     // The one thing nobody must misread: a scenario steers no decision.
     expect(scenarioNotice("Piste", false)).toContain("ne change rien au réel");
     expect(scenarioNotice(null, false)).toContain("fiche du projet");
+  });
+});
+
+const PORTAL = { label: "Portail", assignees: [{ id: 1 }, { id: 2 }] };
+const BILLING = { label: "Facturation", assignees: [{ id: 2 }] };
+const NOBODY = { label: "Sans personne", assignees: [] };
+
+describe("missionsOf", () => {
+  it("keeps the missions a person is staffed on, in the backlog's order", () => {
+    expect(missionsOf([PORTAL, BILLING, NOBODY], 2).map((m) => m.label)).toEqual([
+      "Portail",
+      "Facturation",
+    ]);
+  });
+
+  it("keeps nothing for somebody staffed on nothing", () => {
+    expect(missionsOf([PORTAL, BILLING], 3)).toEqual([]);
   });
 });

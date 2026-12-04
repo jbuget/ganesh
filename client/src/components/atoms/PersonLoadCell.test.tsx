@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { PersonLoadCell } from "./PersonLoadCell";
 
@@ -18,21 +19,48 @@ describe("PersonLoadCell", () => {
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
-  it("tells the two apart in what it announces", () => {
+  it("names, on hover, the projects the week is declared and projected on", async () => {
+    // A load with no names says someone is full, never on what.
+    render(
+      <PersonLoadCell
+        capacity={5}
+        booked={2}
+        projected={1.5}
+        reserved={0.5}
+        isOverloaded={false}
+        declaredOn={[
+          { project_id: 99, label: "Congés", days: 1 },
+          { project_id: 10, label: "Portail", days: 1 },
+        ]}
+        projectedOn={[{ project_id: 20, label: "Facturation", days: 1.5 }]}
+      />,
+    );
+
+    await userEvent.hover(screen.getByText("3,5"));
+
+    expect(await screen.findByText("Congés")).toBeInTheDocument();
+    expect(screen.getByText("Portail")).toBeInTheDocument();
+    expect(screen.getByText("Facturation")).toBeInTheDocument();
+  });
+
+  it("tells what is declared apart from what is projected", async () => {
     // A fact and a hypothesis must never read as the same thing.
-    const { container } = render(
+    render(
       <PersonLoadCell
         capacity={5}
         booked={2}
         projected={1}
         reserved={0.5}
         isOverloaded={false}
+        declaredOn={[{ project_id: 10, label: "Portail", days: 2 }]}
+        projectedOn={[{ project_id: 20, label: "Facturation", days: 1 }]}
       />,
     );
 
-    expect(container.querySelector("[title]")?.getAttribute("title")).toBe(
-      "2 j déclarés, 1 j projetés, 0,5 j réservés sur 5 j",
-    );
+    await userEvent.hover(screen.getByText("3"));
+
+    expect(await screen.findByText("Déclaré · 2 j")).toBeInTheDocument();
+    expect(screen.getByText("Projeté · 1 j")).toBeInTheDocument();
   });
 
   it("marks an over-booked week out", () => {

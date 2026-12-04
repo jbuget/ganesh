@@ -240,6 +240,55 @@ class TestPeopleLoad:
         assert self.person(plan, ALICE).first_free_week == date(2026, 9, 21)
 
 
+class TestWhatAWeekIsProjectedOn:
+    """A load with no names says someone is full, never on what: steering
+    reads the projection to know which mission takes the week."""
+
+    def week_of(self, plan, user_id: int, index: int = 0):
+        return next(p for p in plan.people if p.user_id == user_id).weeks[index]
+
+    def test_a_week_names_the_mission_the_projection_placed_on_it(self) -> None:
+        plan = project_workload([a_mission(10, remaining=2.0)], WEEK, {}, [ALICE])
+
+        assert [
+            (s.project_id, s.days) for s in self.week_of(plan, ALICE).projected_on
+        ] == [(10, 2.0)]
+
+    def test_two_missions_in_one_week_are_named_in_the_order_they_are_served(
+        self,
+    ) -> None:
+        plan = project_workload(
+            [a_mission(20, remaining=1.0), a_mission(10, remaining=2.0)],
+            WEEK,
+            {},
+            [ALICE],
+        )
+
+        assert [
+            (s.project_id, s.days) for s in self.week_of(plan, ALICE).projected_on
+        ] == [
+            (20, 1.0),
+            (10, 2.0),
+        ]
+
+    def test_a_mission_only_names_the_weeks_it_was_placed_in(self) -> None:
+        plan = project_workload([a_mission(10, remaining=2.0)], FORTNIGHT, {}, [ALICE])
+
+        assert self.week_of(plan, ALICE, 1).projected_on == ()
+
+    def test_a_mission_shared_by_two_names_each_one_with_their_own_part(
+        self,
+    ) -> None:
+        plan = project_workload(
+            [a_mission(10, remaining=4.0, assignees=(ALICE, BOB))],
+            WEEK,
+            {},
+            [ALICE, BOB],
+        )
+
+        assert [s.days for s in self.week_of(plan, BOB).projected_on] == [2.0]
+
+
 class TestTheWeeklyReserve:
     """Half a day a week is held back, for the meetings and the absences
     nobody saw coming. A plan that booked every last half day would be wrong

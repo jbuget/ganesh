@@ -9,9 +9,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { PersonLoadResponse } from "@/lib/api/generated/model";
+import type {
+  PersonLoadResponse,
+  PlannedMissionResponse,
+} from "@/lib/api/generated/model";
 import { formatMonthOf } from "@/lib/dates";
-import { opensMonth } from "@/lib/planning";
+import { missionsOf, opensMonth } from "@/lib/planning";
 import {
   STRONG_SEPARATOR,
   TABLE_HEADER,
@@ -23,6 +26,10 @@ import {
 interface CapacityTimelineProps {
   people: PersonLoadResponse[];
   weeks: string[];
+  /** The backlog, which says who is staffed on what. */
+  missions?: Pick<PlannedMissionResponse, "project_id" | "label" | "assignees">[];
+  /** What an empty list says: nobody to load, or nobody the filters keep. */
+  emptyLabel?: string;
 }
 
 /**
@@ -33,13 +40,14 @@ interface CapacityTimelineProps {
  * declared stays told apart from what the projection placed: the first is a
  * fact, the second a hypothesis.
  */
-export function CapacityTimeline({ people, weeks }: CapacityTimelineProps) {
+export function CapacityTimeline({
+  people,
+  weeks,
+  missions = [],
+  emptyLabel = "Aucun intervenant actif à charger.",
+}: CapacityTimelineProps) {
   if (people.length === 0) {
-    return (
-      <p className="py-12 text-center text-sm text-slate-400">
-        Aucun intervenant actif à charger.
-      </p>
-    );
+    return <p className="py-12 text-center text-sm text-slate-400">{emptyLabel}</p>;
   }
 
   // The strong rule closes the window, not the table: wider and taller than the
@@ -80,7 +88,11 @@ export function CapacityTimeline({ people, weeks }: CapacityTimelineProps) {
 
           <TableBody>
             {people.map((person) => (
-              <PersonLoadRow key={person.user.id} person={person} />
+              <PersonLoadRow
+                key={person.user.id}
+                person={person}
+                assigned={missionsOf(missions, person.user.id)}
+              />
             ))}
           </TableBody>
         </Table>

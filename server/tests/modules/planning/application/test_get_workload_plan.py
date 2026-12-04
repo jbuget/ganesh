@@ -415,3 +415,51 @@ class TestSummary:
         )
 
         assert reading.summary.free_days == 18.5
+
+
+class TestWhatAPersonsWeekHolds:
+    """The diary names what fills it: what was declared, and on what."""
+
+    @pytest.mark.asyncio
+    async def test_a_week_names_the_missions_already_declared_on_it(self) -> None:
+        reading = await a_use_case(
+            [a_mission(10, estimated=None)],
+            entries=entries_on(10, [date(2026, 9, 21), date(2026, 9, 22)]),
+            users=[ALICE],
+        ).execute(today=TODAY)
+
+        declared = reading.people[0].declared[date(2026, 9, 21)]
+        assert [(s.project_id, s.days) for s in declared] == [(10, 2.0)]
+
+    @pytest.mark.asyncio
+    async def test_an_off_project_week_is_named_too(self) -> None:
+        """Leave fills a week as surely as a mission does: one must be able to
+        tell a person away from a person busy."""
+        holidays = a_mission(
+            99, label="Congés", kind=ProjectKind.OFF_PROJECT, status=None
+        )
+        reading = await a_use_case(
+            [holidays], entries=entries_on(99, [date(2026, 9, 21)]), users=[ALICE]
+        ).execute(today=TODAY)
+
+        assert reading.project_names[99] == "Congés"
+
+    @pytest.mark.asyncio
+    async def test_a_mission_archived_since_is_still_named(self) -> None:
+        reading = await a_use_case(
+            [a_mission(10, label="Ancien portail", is_active=False)],
+            entries=entries_on(10, [date(2026, 9, 21)]),
+            users=[ALICE],
+        ).execute(today=TODAY)
+
+        assert reading.project_names[10] == "Ancien portail"
+
+    @pytest.mark.asyncio
+    async def test_the_missions_the_projection_placed_are_named(self) -> None:
+        reading = await a_use_case(
+            [a_mission(10, label="Portail", estimated=2.0)],
+            contributors={10: [1]},
+            users=[ALICE],
+        ).execute(today=TODAY)
+
+        assert reading.project_names[10] == "Portail"

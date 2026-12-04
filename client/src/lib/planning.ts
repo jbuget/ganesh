@@ -133,3 +133,19 @@ export function scenarioNotice(
   const drift = hasUnsavedChanges ? " · modifiée depuis son enregistrement" : "";
   return `Simulation « ${simulationName} »${drift}. Elle ne change rien au réel : pour arbitrer, changez la priorité et les intervenants sur la fiche du projet.`;
 }
+
+/**
+ * The missions of the backlog a person is staffed on, in the order the
+ * backlog serves them.
+ *
+ * Read off the missions rather than asked of the server: under a simulation
+ * the staffing is a hypothesis, and the line has to say the one on screen.
+ */
+export function missionsOf<T extends { assignees: { id: number }[] }>(
+  missions: T[],
+  userId: number,
+): T[] {
+  return missions.filter((mission) =>
+    mission.assignees.some((assignee) => assignee.id === userId),
+  );
+}
