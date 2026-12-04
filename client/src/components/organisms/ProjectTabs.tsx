@@ -5,6 +5,7 @@ import { ArchivedCallout } from "@/components/atoms/ArchivedCallout";
 import { AttachMissionDialog } from "@/components/atoms/AttachMissionDialog";
 import { DeclareProjectDialog } from "@/components/atoms/DeclareProjectDialog";
 import { DeleteMissionDialog } from "@/components/atoms/DeleteMissionDialog";
+import { MergeMissionDialog } from "@/components/atoms/MergeMissionDialog";
 import { MissionMenu } from "@/components/atoms/MissionMenu";
 import { ProjectAttachmentsTab } from "@/components/organisms/ProjectAttachmentsTab";
 import { ProjectDescriptionTab } from "@/components/organisms/ProjectDescriptionTab";
@@ -57,6 +58,11 @@ interface ProjectTabsProps {
   /** Takes the work package back out as a project of its own. */
   detach: () => Promise<void>;
   /**
+   * Merges the mission into the one chosen. Left out for whoever may not:
+   * the entry is not offered at all.
+   */
+  mergeInto?: (intoId: number) => Promise<void>;
+  /**
    * Takes the mission out of the reference list.
    *
    * The policy answers for the slices of a project cut into packages: the
@@ -102,6 +108,7 @@ export function ProjectTabs({
   addSubProject,
   attachTo,
   detach,
+  mergeInto,
   archive,
   unarchive,
   toggleFollow,
@@ -115,6 +122,7 @@ export function ProjectTabs({
   const [now] = useState(() => new Date());
   const [isDeleteOpen, setDeleteOpen] = useState(false);
   const [isAttachOpen, setAttachOpen] = useState(false);
+  const [isMergeOpen, setMergeOpen] = useState(false);
   const [isArchiveOpen, setArchiveOpen] = useState(false);
   const [isSubProjectOpen, setSubProjectOpen] = useState(false);
 
@@ -162,6 +170,7 @@ export function ProjectTabs({
           onAddSubProject={canCarryAPackage ? () => setSubProjectOpen(true) : undefined}
           onAttach={canBeAttached ? () => setAttachOpen(true) : undefined}
           onDetach={belongsToAProject ? detach : undefined}
+          onMerge={mergeInto && canBeAttached ? () => setMergeOpen(true) : undefined}
           parentLabel={detail.parent?.label ?? null}
           onArchive={liveSubProjects > 0 ? () => setArchiveOpen(true) : () => archive()}
           onUnarchive={unarchive}
@@ -210,6 +219,19 @@ export function ProjectTabs({
           published={detail.project.is_published}
           currentParentId={parentId}
           onConfirm={attachTo}
+        />
+      )}
+
+      {isMergeOpen && mergeInto && (
+        <MergeMissionDialog
+          open
+          onOpenChange={setMergeOpen}
+          missionId={detail.project.id}
+          label={detail.project.label}
+          consumedDays={detail.consumed_days}
+          subProjects={detail.sub_projects.length}
+          published={detail.project.is_published}
+          onConfirm={mergeInto}
         />
       )}
 
