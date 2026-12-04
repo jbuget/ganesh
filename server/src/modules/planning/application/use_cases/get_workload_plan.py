@@ -23,6 +23,7 @@ from src.modules.planning.domain.services.backlog import (
     staffed,
     still_to_build,
 )
+from src.modules.planning.domain.services.declared_work import declared_by_week
 from src.modules.planning.domain.services.horizon import (
     DEFAULT_HORIZON_MONTHS,
     horizon_end,
@@ -112,6 +113,7 @@ class GetWorkloadPlanUseCase:
             user_ids=user_ids,
         )
 
+        declared = declared_by_week(await self._entries.list_over(start, end))
         by_user = {user.id: user for user in team}
         landed = {mission.project_id: mission for mission in plan.missions}
 
@@ -130,13 +132,22 @@ class GetWorkloadPlanUseCase:
             weeks=plan.weeks,
             missions=rows,
             people=[
-                PersonLoadRow(user=by_user[load.user_id], load=load)
+                PersonLoadRow(
+                    user=by_user[load.user_id],
+                    load=load,
+                    declared=declared.get(load.user_id, {}),
+                )
                 for load in plan.people
                 if load.user_id in by_user
             ],
             summary=summarise(
                 [(row.projected, row.target_date) for row in rows], plan.people
             ),
+            project_names={
+                project.id: project.label
+                for project in await self._projects.list_all(include_inactive=True)
+                if project.id is not None
+            },
         )
 
 

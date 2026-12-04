@@ -69,6 +69,14 @@ class ProjectedMission:
 
 
 @dataclass(frozen=True)
+class WeekShare:
+    """Days one person spends on one mission during one week."""
+
+    project_id: int
+    days: float
+
+
+@dataclass(frozen=True)
 class WeeklyLoad:
     """One week of one person's diary."""
 
@@ -81,6 +89,10 @@ class WeeklyLoad:
     projected: float
     #: The half day held back for what nobody saw coming.
     reserved: float = 0.0
+    #: What the projection placed, mission by mission, in the order the
+    #: backlog served them. A load with no names says someone is full, never
+    #: on what — and that is the question one opens the week to answer.
+    projected_on: tuple[WeekShare, ...] = ()
 
     @property
     def free(self) -> float:

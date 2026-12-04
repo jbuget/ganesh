@@ -32,6 +32,7 @@ from src.modules.planning.application.use_cases.manage_simulations import (
 )
 from src.modules.planning.domain.entities.roadmap import Roadmap, RoadmapMission
 from src.modules.planning.domain.entities.simulation import Simulation
+from src.modules.planning.domain.entities.workload_plan import WeekShare
 from src.modules.planning.domain.services.roadmap_filtering import RoadmapFilters
 from src.modules.planning.domain.services.roadmap_window import (
     DEFAULT_ROADMAP_MONTHS,
@@ -51,6 +52,7 @@ from src.modules.planning.presentation.api.schemas.planning_schemas import (
     SaveSimulationRequest,
     SimulationResponse,
     WeeklyLoadResponse,
+    WeekShareResponse,
     WorkloadPlanResponse,
 )
 from src.modules.planning.presentation.dependencies import (
@@ -120,7 +122,9 @@ def to_plan_response(reading: WorkloadReading) -> WorkloadPlanResponse:
         to_day=reading.to_day,
         weeks=reading.weeks,
         missions=[to_mission_response(row) for row in reading.missions],
-        people=[to_person_response(row) for row in reading.people],
+        people=[
+            to_person_response(row, reading.project_names) for row in reading.people
+        ],
         summary=PlanSummaryResponse(
             planned=reading.summary.planned,
             late=reading.summary.late,
@@ -156,7 +160,7 @@ def to_mission_response(row: PlannedMissionRow) -> PlannedMissionResponse:
     )
 
 
-def to_person_response(row: PersonLoadRow) -> PersonLoadResponse:
+def to_person_response(row: PersonLoadRow, names: dict[int, str]) -> PersonLoadResponse:
     return PersonLoadResponse(
         user=to_member_response(row.user),
         weeks=[
@@ -168,6 +172,8 @@ def to_person_response(row: PersonLoadRow) -> PersonLoadResponse:
                 reserved=week.reserved,
                 free=week.free,
                 is_overloaded=week.is_overloaded,
+                declared_on=to_shares_response(row.declared.get(week.week, ()), names),
+                projected_on=to_shares_response(week.projected_on, names),
             )
             for week in row.load.weeks
         ],
@@ -176,11 +182,27 @@ def to_person_response(row: PersonLoadRow) -> PersonLoadResponse:
     )
 
 
+def to_shares_response(
+    shares: tuple[WeekShare, ...], names: dict[int, str]
+) -> list[WeekShareResponse]:
+    # Every mission a share points at is named: the reading names them all,
+    # archived ones included, and deleting a mission takes its entries with it.
+    return [
+        WeekShareResponse(
+            project_id=share.project_id,
+            label=names.get(share.project_id, ""),
+            days=share.days,
+        )
+        for share in shares
+    ]
+
+
 def to_member_response(user: User) -> PlanMemberResponse:
     return PlanMemberResponse(
         id=user.id or 0,
         display_name=user.label,
         initials=initials(user.label),
+        team=user.team,
     )
 
 

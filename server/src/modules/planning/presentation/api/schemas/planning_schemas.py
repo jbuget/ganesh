@@ -17,6 +17,7 @@ from src.modules.projects.domain.entities.project import (
     ProjectPriority,
     ProjectStatus,
 )
+from src.shared.enums.team import Team
 
 
 class ProjectionRequest(BaseModel):
@@ -87,6 +88,9 @@ class PlanMemberResponse(BaseModel):
     id: int
     display_name: str
     initials: str
+    #: The team they belong to, when their department is cut into teams. What
+    #: the screen narrows the diaries on: steering reads its own team's.
+    team: Team | None
 
 
 class MissionWeekResponse(BaseModel):
@@ -126,6 +130,14 @@ class PlannedMissionResponse(BaseModel):
     weeks: list[MissionWeekResponse]
 
 
+class WeekShareResponse(BaseModel):
+    """Days one person spends on one mission during one week."""
+
+    project_id: int
+    label: str
+    days: float
+
+
 class WeeklyLoadResponse(BaseModel):
     """One week of one person's diary."""
 
@@ -141,6 +153,10 @@ class WeeklyLoadResponse(BaseModel):
     #: Room left to plan on: the reserve is not part of it.
     free: float
     is_overloaded: bool
+    #: What `booked` is made of, mission by mission, the largest first.
+    declared_on: list[WeekShareResponse]
+    #: What `projected` is made of, in the order the backlog served them.
+    projected_on: list[WeekShareResponse]
 
 
 class PersonLoadResponse(BaseModel):

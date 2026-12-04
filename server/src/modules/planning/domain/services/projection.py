@@ -28,6 +28,7 @@ from src.modules.planning.domain.entities.workload_plan import (
     PlannedMission,
     ProjectedMission,
     WeeklyLoad,
+    WeekShare,
     WorkloadPlan,
 )
 
@@ -170,10 +171,14 @@ def _person_plan(
         declared[week] = declared.get(week, 0.0) + diary.get(day, 0.0)
 
     projected: dict[date, float] = {}
+    shares: dict[date, list[WeekShare]] = {}
     for run in runs:
         for (placed_on, week), days in run.by_person_week.items():
             if placed_on == user_id:
                 projected[week] = projected.get(week, 0.0) + days
+                shares.setdefault(week, []).append(
+                    WeekShare(project_id=run.mission.project_id, days=round(days, 2))
+                )
 
     return PersonPlan(
         user_id=user_id,
@@ -185,6 +190,7 @@ def _person_plan(
                 projected=round(projected.get(week, 0.0), 2),
                 # A week the window sees nothing of holds nothing back either.
                 reserved=(WEEKLY_RESERVE_DAYS if capacity.get(week, 0.0) > 0 else 0.0),
+                projected_on=tuple(shares.get(week, [])),
             )
             for week in weeks
         ],
