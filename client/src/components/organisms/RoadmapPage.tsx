@@ -49,32 +49,36 @@ export function RoadmapPage() {
     <PageLayout
       innerScroll
       header={
-        <PageHeader
-          title="Feuille de route"
-          subtitle="Ce qu'on a livré, ce qu'on annonce, et ce que la projection en dit."
-          // The window and the grouping stay up here, apart from the criteria.
-          // They settle *how* the drawing is read — over what stretch, gathered
-          // under what — where the bar below settles *what* is drawn. Two
-          // questions, two places, and the one that governs the whole screen
-          // sits with its title.
-          actions={
-            <>
-              <GroupingSelect value={grouping} onChange={setGrouping} />
-              <SpanSelect months={months} onChange={setMonths} />
-            </>
-          }
-        />
+        <>
+          <PageHeader
+            title="Feuille de route"
+            subtitle="Ce qu'on a livré, ce qu'on annonce, et ce que la projection en dit."
+            // The window and the grouping stay up here, apart from the criteria.
+            // They settle *how* the drawing is read — over what stretch, gathered
+            // under what — where the bar below settles *what* is drawn. Two
+            // questions, two places, and the one that governs the whole screen
+            // sits with its title.
+            actions={
+              <>
+                <GroupingSelect value={grouping} onChange={setGrouping} />
+                <SpanSelect months={months} onChange={setMonths} />
+              </>
+            }
+          />
+
+          {/* With the header, as on the reference list: the drawing's area clips
+              what overflows it, and the focus ring of the search field with it. */}
+          <MissionFilters
+            filters={filters}
+            hasFilter={hasFilter}
+            onChange={setFilters}
+            onClear={clearFilters}
+            criteria={criteria}
+          />
+        </>
       }
     >
       <div className="flex h-full min-h-0 flex-col">
-        <MissionFilters
-          filters={filters}
-          hasFilter={hasFilter}
-          onChange={setFilters}
-          onClear={clearFilters}
-          criteria={criteria}
-        />
-
         {roadmap && <RoadmapSummaryBar summary={roadmap.summary} />}
 
         {saveFailed && (

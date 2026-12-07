@@ -6,6 +6,9 @@ interface PageLayoutProps {
   /**
    * For a screen that arranges its own scrolling — the kanban and its columns —
    * instead of leaving it to the whole page.
+   *
+   * The content area then clips what overflows it: a field set at its top edge
+   * loses the top of its focus ring. Filters belong in `header`.
    */
   innerScroll?: boolean;
   children: React.ReactNode;
