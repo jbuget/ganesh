@@ -111,23 +111,27 @@ export function BoardPage() {
     <PageLayout
       innerScroll
       header={
-        <PageHeader
-          title="Kanban"
-          subtitle="Où en est chaque projet, phase par phase."
-        />
+        <>
+          <PageHeader
+            title="Kanban"
+            subtitle="Où en est chaque projet, phase par phase."
+          />
+
+          {/* With the header, as on the reference list: the board's area clips
+              what overflows it, and the focus ring of the search field with it. */}
+          <MissionFilters
+            criteria={BOARD_CRITERIA}
+            filters={filters}
+            hasFilter={hasFilter}
+            onChange={set}
+            onClear={clear}
+            visible={visible}
+            total={total}
+          />
+        </>
       }
     >
       <div className="flex h-full flex-col">
-        <MissionFilters
-          criteria={BOARD_CRITERIA}
-          filters={filters}
-          hasFilter={hasFilter}
-          onChange={set}
-          onClear={clear}
-          visible={visible}
-          total={total}
-        />
-
         {board.hasError && (
           <p className="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900">
             Le déplacement n&apos;a pas pu être enregistré. Le tableau a été rechargé.
