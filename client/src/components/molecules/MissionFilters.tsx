@@ -18,6 +18,7 @@ import { useTags, useTeammates } from "@/lib/api/queries";
 import { CATEGORIES, PHASES, PRIORITIES } from "@/lib/board";
 import { DEPARTMENTS } from "@/lib/departments";
 import { tagMark } from "@/lib/tag-colors";
+import { isInformationSystems } from "@/lib/teams";
 import {
   EVERY_CRITERION,
   MISSION_STATES,
@@ -81,6 +82,10 @@ export function MissionFilters({
   trailing,
 }: MissionFiltersProps) {
   const { teammates } = useTeammates();
+  // The missions are built by the information systems: anybody else — a
+  // guest come to ask, somebody from another department — is a name nobody
+  // will ever look for here.
+  const contributors = teammates.filter((member) => isInformationSystems(member.team));
   const { tags } = useTags("", criteria.includes("tags"));
   const asked = new Set<Criterion>(criteria);
   const shows = (criterion: Criterion) => asked.has(criterion);
@@ -180,9 +185,9 @@ export function MissionFilters({
 
         {shows("contributors") && (
           <FilterSelect
-            label="Intervenant"
+            label="Intervenants"
             search="Rechercher un collaborateur"
-            options={teammates.map((member) => ({
+            options={contributors.map((member) => ({
               value: String(member.id),
               label: member.display_name,
               thumbnail: (

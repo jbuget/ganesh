@@ -6,7 +6,11 @@ import { NO_FILTER, type MissionFilters as Criteria } from "@/lib/mission-filter
 
 vi.mock("@/lib/api/queries", () => ({
   useTeammates: () => ({
-    teammates: [{ id: 3, display_name: "Nino Bosc", initials: "NB" }],
+    teammates: [
+      { id: 3, display_name: "Nino Bosc", initials: "NB", team: "engineering" },
+      { id: 4, display_name: "Lina Roux", initials: "LR", team: null },
+      { id: 5, display_name: "Ada Sol", initials: "AS", team: "sysnet" },
+    ],
   }),
   useTags: () => ({
     tags: [
@@ -62,7 +66,7 @@ describe("MissionFilters", () => {
       "Catégorie",
       "Département",
       "Priorité",
-      "Intervenant",
+      "Intervenants",
       "Type",
       "Publication",
       "État",
@@ -95,7 +99,7 @@ describe("MissionFilters", () => {
   it("reports a ticked contributor, by their id", () => {
     const { onChange } = bar();
 
-    fireEvent.click(screen.getByRole("button", { name: /Intervenant/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Intervenants/ }));
     fireEvent.click(screen.getByRole("button", { name: /Nino Bosc/ }));
 
     expect(onChange).toHaveBeenCalledWith({ contributors: [3] });
@@ -104,7 +108,7 @@ describe("MissionFilters", () => {
   it("narrows the contributors to the name typed", () => {
     bar();
 
-    fireEvent.click(screen.getByRole("button", { name: /Intervenant/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Intervenants/ }));
     expect(screen.getByLabelText("Rechercher un collaborateur")).toHaveFocus();
     fireEvent.change(screen.getByLabelText("Rechercher un collaborateur"), {
       target: { value: "bosc" },
@@ -115,6 +119,16 @@ describe("MissionFilters", () => {
       target: { value: "zzz" },
     });
     expect(screen.queryByRole("button", { name: /Nino Bosc/ })).not.toBeInTheDocument();
+  });
+
+  it("offers as contributors the information systems' people alone", () => {
+    bar();
+
+    fireEvent.click(screen.getByRole("button", { name: /Intervenants/ }));
+
+    expect(screen.getByRole("button", { name: /Nino Bosc/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ada Sol/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Lina Roux/ })).toBeNull();
   });
 
   it("tells projects from sub-projects", () => {

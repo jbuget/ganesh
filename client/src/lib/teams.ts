@@ -28,6 +28,14 @@ export function teamsOf(
   );
 }
 
+/**
+ * Does `team` belong to the information systems — Data, Engineering, Sysnet?
+ * Whoever belongs to no team is not counted: nothing is supposed of them.
+ */
+export function isInformationSystems(team: Team | null | undefined): boolean {
+  return !!team && BY_VALUE.get(team)?.department === "information_systems";
+}
+
 export function teamLabel(value: Team): string {
   return BY_VALUE.get(value)?.label ?? value;
 }
