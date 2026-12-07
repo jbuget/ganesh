@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { keptTeam, teamLabel, teamsOf, workplaceLabel } from "./teams";
+import {
+  isInformationSystems,
+  keptTeam,
+  teamLabel,
+  teamsOf,
+  workplaceLabel,
+} from "./teams";
 
 describe("teamsOf", () => {
   it("offers the three teams of the information systems, alphabetically", () => {
@@ -53,5 +59,20 @@ describe("workplaceLabel", () => {
 
   it("reads nothing when nobody has said", () => {
     expect(workplaceLabel(null, null)).toBeNull();
+  });
+});
+
+describe("isInformationSystems", () => {
+  it("counts every team of the information systems", () => {
+    expect(
+      ["data", "engineering", "sysnet"].every((team) =>
+        isInformationSystems(team as "data"),
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves out whoever belongs to no team", () => {
+    expect(isInformationSystems(null)).toBe(false);
+    expect(isInformationSystems(undefined)).toBe(false);
   });
 });
