@@ -4,7 +4,7 @@ They implement the same ports as the infrastructure: a use case that passes
 here passes in production, persistence aside.
 """
 
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import replace
 from datetime import date, datetime
 from uuid import UUID
@@ -101,6 +101,9 @@ from src.modules.projects.domain.repositories.project_attachment_repository impo
 )
 from src.modules.projects.domain.repositories.project_detail_repository import (
     ProjectDetailRepository,
+)
+from src.modules.projects.domain.repositories.project_merge_repository import (
+    ProjectMergeRepository,
 )
 from src.modules.projects.domain.repositories.project_repository import (
     ProjectRepository,
@@ -259,6 +262,35 @@ class InMemoryActivityRepository(ActivityRepository):
 
     async def count_entries(self, activity_id: int) -> int:
         return sum(1 for e in self._entries if e.activity_id == activity_id)
+
+
+class InMemoryProjectMergeRepository(ProjectMergeRepository):
+    """Moves the days and the trades, the records a use case reads back.
+
+    The thread, the files and the journal are moved by the adapter alone,
+    and are proven against a real database.
+    """
+
+    def __init__(
+        self,
+        entries: "InMemoryEntryRepository",
+        activities: InMemoryActivityRepository,
+    ) -> None:
+        self._entries = entries
+        self._activities = activities
+        self.carried: list[tuple[int, int, dict[int, int]]] = []
+
+    async def carry_over(
+        self, absorbed_id: int, survivor_id: int, folded: Mapping[int, int]
+    ) -> None:
+        self.carried.append((absorbed_id, survivor_id, dict(folded)))
+        for entry in await self._entries.list_for_project(absorbed_id):
+            entry.project_id = survivor_id
+            if entry.activity_id is not None:
+                entry.activity_id = folded.get(entry.activity_id, entry.activity_id)
+        for activity in await self._activities.list_for_project(absorbed_id):
+            if activity.id not in folded:
+                activity.project_id = survivor_id
 
 
 class InMemoryApiKeyRepository(ApiKeyRepository):

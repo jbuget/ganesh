@@ -126,6 +126,7 @@ export * from "./listUserAuditLogParams";
 export * from "./listUsersParams";
 export * from "./localSignInRequest";
 export * from "./localSignInResponse";
+export * from "./mergeProjectRequest";
 export * from "./mergeTagsRequest";
 export * from "./mintedApiKeyResponse";
 export * from "./missionRefResponse";

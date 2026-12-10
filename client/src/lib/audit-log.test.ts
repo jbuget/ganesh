@@ -661,6 +661,14 @@ describe("auditSentence, across the whole register", () => {
     ).toEqual({ action: "a supprimé le projet « Portail adhérents »" });
   });
 
+  it("names the mission folded into the one whose journal is read", () => {
+    expect(
+      auditSentence(entry("project.merge", { old_value: "Edit (doublon)" }), {
+        read: "all",
+      }),
+    ).toEqual({ action: "a fusionné le projet « Edit (doublon) » dans celui-ci" });
+  });
+
   it("says a role change in the words the team picks it in", () => {
     expect(
       auditSentence(

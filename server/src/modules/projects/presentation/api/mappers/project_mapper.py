@@ -65,6 +65,7 @@ def to_project_response(
         is_active=project.is_active,
         archived_at=project.archived_at,
         is_followed=project.is_followed,
+        merged_into_id=project.merged_into_id,
         estimated_days=project.estimated_days,
         category=project.category,
         priority=project.priority,
