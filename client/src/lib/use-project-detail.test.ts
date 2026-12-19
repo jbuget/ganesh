@@ -15,7 +15,10 @@ const api = vi.hoisted(() => ({
   addProjectLink: vi.fn(),
   removeProjectLink: vi.fn(),
   createProject: vi.fn(),
+  mergeProject: vi.fn(),
 }));
+
+const reader = vi.hoisted(() => ({ role: "TEAMMATE" }));
 
 const tagging = vi.hoisted(() => ({
   tagProject: vi.fn(),
@@ -29,6 +32,9 @@ vi.mock("@/lib/api/generated/tags/tags", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/generated/tags/tags")>()),
   ...tagging,
 }));
+vi.mock("@/lib/api/queries", () => ({
+  useCurrentUser: () => ({ user: { role: reader.role } }),
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => cache,
 }));
@@ -40,6 +46,7 @@ beforeEach(() => {
   }
   cache.invalidateQueries.mockResolvedValue(undefined);
   api.getProjectDetail.mockResolvedValue({ data: { project: { id: 7 } } });
+  reader.role = "TEAMMATE";
 });
 
 async function sheet(onWrite?: () => void | Promise<void>) {
@@ -228,5 +235,25 @@ describe("useProjectDetail — tags", () => {
     });
 
     expect(api.getProjectDetail).toHaveBeenCalledTimes(1);
+  });
+
+  describe("merging", () => {
+    it("is not offered to a teammate", async () => {
+      const result = await sheet();
+
+      expect(result.current.mergeInto).toBeUndefined();
+    });
+
+    it("merges into the mission chosen, and tells the screen behind", async () => {
+      reader.role = "MANAGER";
+      const onWrite = vi.fn();
+      const result = await sheet(onWrite);
+      onWrite.mockClear();
+
+      await act(() => result.current.mergeInto!(20));
+
+      expect(api.mergeProject).toHaveBeenCalledWith(7, { into_id: 20 });
+      expect(onWrite).toHaveBeenCalled();
+    });
   });
 });

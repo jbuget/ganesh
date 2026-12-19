@@ -5,6 +5,7 @@ import {
   ArchiveRestore,
   CornerDownRight,
   CornerLeftUp,
+  Merge,
   MoreHorizontal,
   Plus,
   Trash2,
@@ -35,6 +36,12 @@ interface MissionMenuProps {
    * mission that belongs to no one.
    */
   onDetach?: () => void;
+  /**
+   * Folds the mission into another, which carries on with both histories.
+   * Left out for whoever may not do it: a manager's gesture, since it cannot
+   * be taken back and it moves days inside validated months.
+   */
+  onMerge?: () => void;
   /** The project the mission belongs to, named in the entry that leaves it. */
   parentLabel?: string | null;
   /** Takes the mission out of the current reference list, without deleting it. */
@@ -63,6 +70,7 @@ export function MissionMenu({
   onAddSubProject,
   onAttach,
   onDetach,
+  onMerge,
   parentLabel,
   onArchive,
   onUnarchive,
@@ -139,6 +147,24 @@ export function MissionMenu({
                 {/* The project is named rather than implied: on a sheet opened
                     from a list, one does not always have its parent in mind. */}
                 <span className="min-w-0 truncate">Détacher de « {parentLabel} »</span>
+              </button>
+            </li>
+          )}
+
+          {/* Before archiving: it ends with the mission archived too, and
+              says so, but it is the one choice that keeps everything. */}
+          {onMerge && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onMerge();
+                }}
+                className="flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors hover:bg-slate-100"
+              >
+                <Merge className="size-4 shrink-0 text-slate-400" aria-hidden />
+                Fusionner dans un autre projet…
               </button>
             </li>
           )}

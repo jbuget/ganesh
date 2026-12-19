@@ -20,6 +20,7 @@ export const AuditAction = {
   projectcreate: "project.create",
   projectupdate: "project.update",
   projectdelete: "project.delete",
+  projectmerge: "project.merge",
   projectstatus_change: "project.status_change",
   projectfollow: "project.follow",
   projectunfollow: "project.unfollow",

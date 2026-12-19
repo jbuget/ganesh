@@ -23,6 +23,7 @@ export interface ProjectResponse {
   is_active: boolean;
   archived_at: string | null;
   is_followed: boolean;
+  merged_into_id: number | null;
   estimated_days: number | null;
   category: ProjectCategory | null;
   priority: ProjectPriority | null;

@@ -58,6 +58,7 @@ export const ACTION_FAMILIES: ActionFamily[] = [
       { value: "project.follow", label: "Suivi" },
       { value: "project.unfollow", label: "Fin du suivi" },
       { value: "project.delete", label: "Suppression" },
+      { value: "project.merge", label: "Fusion" },
       { value: "project.assign", label: "Ajout d'un contributeur" },
       { value: "project.unassign", label: "Retrait d'un contributeur" },
     ],

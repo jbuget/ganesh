@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 import { EditableTitle } from "@/components/atoms/EditableTitle";
 import { FollowMark } from "@/components/atoms/FollowMark";
@@ -70,6 +70,13 @@ export function ProjectDetailPage({ projectId }: ProjectDetailPageProps) {
   const forgetCache = useCallback(() => queryClient.invalidateQueries(), [queryClient]);
   const sheet = useProjectDetail(projectId, forgetCache);
   const detail = sheet.detail;
+  const mergedInto = detail?.project.merged_into_id ?? null;
+
+  // A merged mission is a pointer: a link that named it — a bookmark, a
+  // notification, a letter — lands on the one that took its place.
+  useEffect(() => {
+    if (mergedInto !== null) router.replace(`/projects/${mergedInto}`);
+  }, [mergedInto, router]);
 
   if (sheet.notFound) {
     return (
@@ -151,6 +158,15 @@ export function ProjectDetailPage({ projectId }: ProjectDetailPageProps) {
           addSubProject={sheet.addSubProject}
           attachTo={sheet.attachTo}
           detach={sheet.detach}
+          // The page one is standing on is now a pointer: the survivor is
+          // where everything it carried went.
+          mergeInto={
+            sheet.mergeInto &&
+            (async (intoId) => {
+              await sheet.mergeInto?.(intoId);
+              router.push(`/projects/${intoId}`);
+            })
+          }
           archive={sheet.archive}
           // The page one is standing on no longer exists: the kanban is where
           // one came from, and where there is still something to read.

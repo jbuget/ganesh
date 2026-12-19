@@ -25,6 +25,9 @@ class AuditAction(StrEnum):
     PROJECT_CREATE = "project.create"
     PROJECT_UPDATE = "project.update"
     PROJECT_DELETE = "project.delete"
+    #: Written on the survivor: the absorbed mission's name in `old_value`,
+    #: its id and the days it brought in the payload.
+    PROJECT_MERGE = "project.merge"
     PROJECT_STATUS_CHANGE = "project.status_change"
     PROJECT_FOLLOW = "project.follow"
     PROJECT_UNFOLLOW = "project.unfollow"

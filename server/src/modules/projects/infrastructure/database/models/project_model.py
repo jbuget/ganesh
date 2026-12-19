@@ -56,6 +56,11 @@ class ProjectModel(Base):
     is_followed: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default="false"
     )
+    #: The mission this one was merged into. Set null if that one is ever
+    #: deleted: the pointer is a courtesy to old links, not a dependency.
+    merged_into_id: Mapped[int | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="SET NULL"), nullable=True
+    )
     estimated_days: Mapped[float | None] = mapped_column(Float, nullable=True)
     category: Mapped[ProjectCategory | None] = mapped_column(
         Enum(ProjectCategory, name="project_category", native_enum=False, length=32),

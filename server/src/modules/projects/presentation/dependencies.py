@@ -73,6 +73,7 @@ from src.modules.projects.application.use_cases.manage_tags import (
     RecolorTagUseCase,
     RenameTagUseCase,
 )
+from src.modules.projects.application.use_cases.merge_project import MergeProjectUseCase
 from src.modules.projects.application.use_cases.move_project import MoveProjectUseCase
 from src.modules.projects.application.use_cases.project_attachments import (
     DownloadProjectAttachmentUseCase,
@@ -155,6 +156,9 @@ from src.modules.projects.infrastructure.database.repositories.project_attachmen
 )
 from src.modules.projects.infrastructure.database.repositories.project_detail_repository_impl import (
     SqlProjectDetailRepository,
+)
+from src.modules.projects.infrastructure.database.repositories.project_merge_repository_impl import (
+    SqlProjectMergeRepository,
 )
 from src.modules.projects.infrastructure.database.repositories.project_tag_repository_impl import (
     SqlProjectTagRepository,
@@ -320,6 +324,26 @@ def get_attach_project_use_case(
     audit_logs: AuditLogRepository = Depends(get_audit_log_repository),
 ) -> AttachProjectUseCase:
     return AttachProjectUseCase(users=users, projects=projects, audit_logs=audit_logs)
+
+
+def get_merge_project_use_case(
+    session: AsyncSession = Depends(get_db),
+    users: UserRepository = Depends(get_user_repository),
+    projects: ProjectRepository = Depends(get_project_repository),
+    activities: ActivityRepository = Depends(get_activity_repository),
+    entries: EntryRepository = Depends(get_entry_repository),
+    tags: ProjectTagRepository = Depends(get_project_tag_repository),
+    audit_logs: AuditLogRepository = Depends(get_audit_log_repository),
+) -> MergeProjectUseCase:
+    return MergeProjectUseCase(
+        users=users,
+        projects=projects,
+        activities=activities,
+        entries=entries,
+        tags=tags,
+        merges=SqlProjectMergeRepository(session),
+        audit_logs=audit_logs,
+    )
 
 
 def get_detach_project_use_case(

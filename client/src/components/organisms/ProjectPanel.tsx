@@ -2,6 +2,7 @@
 
 import { Maximize2, X } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { EditableTitle } from "@/components/atoms/EditableTitle";
 import { ParentMissionLink } from "@/components/atoms/ParentMissionLink";
@@ -42,6 +43,13 @@ export function ProjectPanel({
 }: ProjectPanelProps) {
   const sheet = useProjectDetail(projectId, onMissionChanged);
   const detail = sheet.detail;
+  const mergedInto = detail?.project.merged_into_id ?? null;
+
+  // A merged mission is a pointer: the panel opens the one that took its
+  // place rather than an archived shell.
+  useEffect(() => {
+    if (mergedInto !== null) onOpenMission(mergedInto);
+  }, [mergedInto, onOpenMission]);
 
   return (
     <SidePanel label={detail ? detail.project.label : "Projet"} onClose={onClose}>
@@ -97,6 +105,15 @@ export function ProjectPanel({
             addSubProject={sheet.addSubProject}
             attachTo={sheet.attachTo}
             detach={sheet.detach}
+            // The panel moves on to the survivor: what one was reading is
+            // there now.
+            mergeInto={
+              sheet.mergeInto &&
+              (async (intoId) => {
+                await sheet.mergeInto?.(intoId);
+                onOpenMission(intoId);
+              })
+            }
             // The panel stays open after archiving, even though the mission
             // leaves the list behind: closing it on an unlucky click would
             // leave no way back, the row having gone from the reference

@@ -40,6 +40,7 @@ import type {
   ImportReportResponse,
   ListProjectAuditLogParams,
   ListProjectsParams,
+  MergeProjectRequest,
   MoveProjectRequest,
   PostCommentRequest,
   PostUpdateRequest,
@@ -999,6 +1000,143 @@ export const useDetachProject = <TError = HTTPValidationError, TContext = unknow
   TContext
 > => {
   return useMutation(getDetachProjectMutationOptions(options), queryClient);
+};
+export type mergeProjectResponse200 = {
+  data: ProjectResponse;
+  status: 200;
+};
+
+export type mergeProjectResponse422 = {
+  data: HTTPValidationError;
+  status: 422;
+};
+
+export type mergeProjectResponseSuccess = mergeProjectResponse200 & {
+  headers: Headers;
+};
+export type mergeProjectResponseError = mergeProjectResponse422 & {
+  headers: Headers;
+};
+
+export type mergeProjectResponse =
+  mergeProjectResponseSuccess | mergeProjectResponseError;
+
+export const getMergeProjectUrl = (projectId: number) => {
+  return `/api/v1/projects/${projectId}/merge`;
+};
+
+/**
+ * Merges the mission into another, which carries on with both histories.
+ *
+ * A manager's gesture: it cannot be taken back, and it moves days inside
+ * months somebody validated.
+ * @summary Merge Project
+ */
+export const mergeProject = async (
+  projectId: number,
+  mergeProjectRequest: MergeProjectRequest,
+  options?: Parameters<typeof bffFetcher>[1],
+): Promise<mergeProjectResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(
+      h,
+    )) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return bffFetcher<mergeProjectResponse>(getMergeProjectUrl(projectId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    body: JSON.stringify(mergeProjectRequest),
+  });
+};
+
+export const getMergeProjectMutationKey = () => ["mergeProject"] as const;
+
+export const getMergeProjectMutationOptions = <
+  TError = HTTPValidationError,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mergeProject>>,
+    TError,
+    MergeProjectMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof bffFetcher>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof mergeProject>>,
+  TError,
+  MergeProjectMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMergeProjectMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof mergeProject>>,
+    MergeProjectMutationVariables
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return mergeProject(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MergeProjectMutationResult = NonNullable<
+  Awaited<ReturnType<typeof mergeProject>>
+>;
+export type MergeProjectMutationBody = MergeProjectRequest;
+export type MergeProjectMutationError = HTTPValidationError;
+export type MergeProjectMutationVariables = {
+  projectId: number;
+  data: MergeProjectRequest;
+};
+
+/**
+ * @summary Merge Project
+ */
+export const useMergeProject = <TError = HTTPValidationError, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof mergeProject>>,
+      TError,
+      MergeProjectMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof bffFetcher>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof mergeProject>>,
+  TError,
+  MergeProjectMutationVariables,
+  TContext
+> => {
+  return useMutation(getMergeProjectMutationOptions(options), queryClient);
 };
 export type archiveProjectResponse200 = {
   data: ProjectResponse;

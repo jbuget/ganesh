@@ -449,6 +449,34 @@ still book against shrinks.
   screen has to filter on it, record a reason beside `archived_at` — never a
   phase.
 
+### Merging two missions
+
+Two missions declared apart sometimes turn out to be one — a duplicate, two
+projects that converged. Merging says so: the **absorbed** mission hands
+everything to the **survivor** and leaves the list. Attaching is not merging:
+it keeps both, one under the other.
+
+- **The absorbed mission carries no package.** A project cut into lots is
+  detached or merged lot by lot first; the survivor may be anything one can
+  still book against — a project, with or without lots, or a lot. Off-project
+  work takes no part, and a published mission is unpublished first.
+- **The merge rewrites the identity of the mission, never the time declared
+  on it.** Every day keeps its person, its value, its trade and its
+  `status_at_entry`, which is why it crosses validated months without
+  reopening them. A slot both missions held is added up; one that cannot be —
+  past a day, or two phases — refuses the merge, naming the days.
+- **One trade once per mission.** An active trade both carry folds into the
+  survivor's, budgets added (a blank on one side keeps the other's figure);
+  the rest move over as they are, archived lines included.
+- **Everything follows**: thread, files (and the addresses citing them),
+  journal, people, tags (8 at most together, or refused), departments,
+  dependencies both ways, the request it was converted from. The survivor's
+  scalar fields and catalogue sheet stand; it is followed if either was.
+- **The absorbed mission stays, archived, with `merged_into_id`**, so every
+  old link — a notification, a bookmark — opens the survivor. A manager's
+  gesture, confirmed naming both ends: it is not taken back. One
+  `project.merge` line on the survivor; no notification.
+
 ---
 
 ## Philosophy

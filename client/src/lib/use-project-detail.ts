@@ -21,6 +21,7 @@ import {
   deleteProject,
   detachProject,
   getProjectDetail,
+  mergeProject,
   removeProjectLink,
   unarchiveProject,
   updateProject,
@@ -33,7 +34,9 @@ import {
   tagProject,
   untagProject,
 } from "@/lib/api/generated/tags/tags";
+import { useCurrentUser } from "@/lib/api/queries";
 import { setFollowed } from "@/lib/follow";
+import { holds } from "@/lib/roles";
 import type { SheetFields } from "@/lib/service-sheet";
 
 /**
@@ -51,6 +54,7 @@ export function useProjectDetail(
   const [detail, setDetail] = useState<ProjectDetailResponse | null>(null);
   const [notFound, setNotFound] = useState(false);
   const queryClient = useQueryClient();
+  const { user: me } = useCurrentUser();
 
   const reload = useCallback(async () => {
     try {
@@ -223,6 +227,20 @@ export function useProjectDetail(
       await attachProject(projectId, { parent_id: parentId });
       await reload();
     },
+
+    /**
+     * Merges the mission into another, or nothing when the reader may not:
+     * a manager's gesture, and the menu only offers what is handed here.
+     *
+     * Nothing is read back: the sheet now points elsewhere. It is up to the
+     * screen to open the survivor. A refusal is thrown for the dialog to say.
+     */
+    mergeInto: holds(me?.role, "MANAGER")
+      ? async (intoId: number) => {
+          await mergeProject(projectId, { into_id: intoId });
+          await onWrite?.();
+        }
+      : undefined,
 
     /** Makes the work package a project of its own again. */
     async detach() {
